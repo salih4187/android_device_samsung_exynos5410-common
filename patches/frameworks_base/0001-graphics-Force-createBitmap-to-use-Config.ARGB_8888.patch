@@ -1,0 +1,28 @@
+From 121de2c6df7b68c051c608392742010e85906253 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Salih=20=C3=87a=C4=9Flar?= <salihcaglar4187@gmail.com>
+Date: Sun, 6 Dec 2026 10:08:12 +0300
+Subject: [PATCH] graphics: Force createBitmap to use Config.ARGB_8888
+
+* We can take screenshots again
+
+Change-Id: Ibf2fe9cb4c327202f5f9fef2b24606e8e2269cdf
+---
+ graphics/java/android/graphics/Bitmap.java | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/graphics/java/android/graphics/Bitmap.java b/graphics/java/android/graphics/Bitmap.java
+index 95a0c56905c..a2332bc633d 100644
+--- a/graphics/java/android/graphics/Bitmap.java
++++ b/graphics/java/android/graphics/Bitmap.java
+@@ -1202,7 +1202,7 @@ public final class Bitmap implements Parcelable {
+      * from the recorded drawing commands in the Picture source.
+      */
+     public static @NonNull Bitmap createBitmap(@NonNull Picture source) {
+-        return createBitmap(source, source.getWidth(), source.getHeight(), Config.HARDWARE);
++        return createBitmap(source, source.getWidth(), source.getHeight(), Config.ARGB_8888);
+     }
+ 
+     /**
+-- 
+2.39.5
+

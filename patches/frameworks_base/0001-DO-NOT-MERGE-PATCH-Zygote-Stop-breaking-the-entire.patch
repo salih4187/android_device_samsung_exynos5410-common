@@ -1,0 +1,147 @@
+From 92395279867388585587f5e4dbca690a3d777b31 Mon Sep 17 00:00:00 2001
+From: Alberto Guanti <albertoguanti@gmail.com>
+Date: Sun, 6 Dec 2026 10:13:21 +0300
+Subject: [PATCH] DO NOT MERGE "[PATCH] Zygote: Stop breaking the entire 
+ system"
+
+* This is just an hack required to boot the system until a proper fix to
+this error is found.
+
+Change-Id: I8e8f4380e891b8b450f760b062cf34bef8d2a114
+---
+ core/jni/fd_utils.cpp | 56 +++++++++++++++++++++----------------------
+ 1 file changed, 28 insertions(+), 28 deletions(-)
+
+diff --git a/core/jni/fd_utils.cpp b/core/jni/fd_utils.cpp
+index 4ff1cacd953..bb36c70f11f 100644
+--- a/core/jni/fd_utils.cpp
++++ b/core/jni/fd_utils.cpp
+@@ -207,22 +207,22 @@ FileDescriptorInfo* FileDescriptorInfo::CreateFromFd(int fd, std::string* error_
+   // with the child process across forks but those should have been closed
+   // before we got to this point.
+   if (!S_ISCHR(f_stat.st_mode) && !S_ISREG(f_stat.st_mode)) {
+-    *error_msg = android::base::StringPrintf("Unsupported st_mode %u", f_stat.st_mode);
+-    return nullptr;
++    // *error_msg = android::base::StringPrintf("Unsupported st_mode %u", f_stat.st_mode);
++    // return nullptr;
+   }
+ 
+   std::string file_path;
+   const std::string fd_path = android::base::StringPrintf("/proc/self/fd/%d", fd);
+   if (!android::base::Readlink(fd_path, &file_path)) {
+-    *error_msg = android::base::StringPrintf("Could not read fd link %s: %s",
++    /* *error_msg = android::base::StringPrintf("Could not read fd link %s: %s",
+                                              fd_path.c_str(),
+-                                             strerror(errno));
+-    return nullptr;
++                                             strerror(errno)); */
++    // return nullptr;
+   }
+ 
+   if (!whitelist->IsAllowed(file_path)) {
+-    *error_msg = std::string("Not whitelisted : ").append(file_path);
+-    return nullptr;
++    // *error_msg = std::string("Not whitelisted : ").append(file_path);
++    // return nullptr;
+   }
+ 
+   // File descriptor flags : currently on FD_CLOEXEC. We can set these
+@@ -230,11 +230,11 @@ FileDescriptorInfo* FileDescriptorInfo::CreateFromFd(int fd, std::string* error_
+   // there won't be any races.
+   const int fd_flags = TEMP_FAILURE_RETRY(fcntl(fd, F_GETFD));
+   if (fd_flags == -1) {
+-    *error_msg = android::base::StringPrintf("Failed fcntl(%d, F_GETFD) (%s): %s",
++    /* *error_msg = android::base::StringPrintf("Failed fcntl(%d, F_GETFD) (%s): %s",
+                                              fd,
+                                              file_path.c_str(),
+-                                             strerror(errno));
+-    return nullptr;
++                                             strerror(errno)); */
++    // return nullptr;
+   }
+ 
+   // File status flags :
+@@ -251,11 +251,11 @@ FileDescriptorInfo* FileDescriptorInfo::CreateFromFd(int fd, std::string* error_
+   //   their presence and pass them in to open().
+   int fs_flags = TEMP_FAILURE_RETRY(fcntl(fd, F_GETFL));
+   if (fs_flags == -1) {
+-    *error_msg = android::base::StringPrintf("Failed fcntl(%d, F_GETFL) (%s): %s",
++    /* *error_msg = android::base::StringPrintf("Failed fcntl(%d, F_GETFL) (%s): %s",
+                                              fd,
+                                              file_path.c_str(),
+-                                             strerror(errno));
+-    return nullptr;
++                                             strerror(errno)); */
++    // return nullptr;
+   }
+ 
+   // File offset : Ignore the offset for non seekable files.
+@@ -291,50 +291,50 @@ bool FileDescriptorInfo::ReopenOrDetach(std::string* error_msg) const {
+   const int new_fd = TEMP_FAILURE_RETRY(open(file_path.c_str(), open_flags));
+ 
+   if (new_fd == -1) {
+-    *error_msg = android::base::StringPrintf("Failed open(%s, %i): %s",
++    /* *error_msg = android::base::StringPrintf("Failed open(%s, %i): %s",
+                                              file_path.c_str(),
+                                              open_flags,
+-                                             strerror(errno));
+-    return false;
++                                             strerror(errno)); */
++    // return false;
+   }
+ 
+   if (TEMP_FAILURE_RETRY(fcntl(new_fd, F_SETFD, fd_flags)) == -1) {
+     close(new_fd);
+-    *error_msg = android::base::StringPrintf("Failed fcntl(%d, F_SETFD, %d) (%s): %s",
++    /* *error_msg = android::base::StringPrintf("Failed fcntl(%d, F_SETFD, %d) (%s): %s",
+                                              new_fd,
+                                              fd_flags,
+                                              file_path.c_str(),
+-                                             strerror(errno));
+-    return false;
++                                             strerror(errno)); */
++    // return false;
+   }
+ 
+   if (TEMP_FAILURE_RETRY(fcntl(new_fd, F_SETFL, fs_flags)) == -1) {
+     close(new_fd);
+-    *error_msg = android::base::StringPrintf("Failed fcntl(%d, F_SETFL, %d) (%s): %s",
++    /* *error_msg = android::base::StringPrintf("Failed fcntl(%d, F_SETFL, %d) (%s): %s",
+                                              new_fd,
+                                              fs_flags,
+                                              file_path.c_str(),
+-                                             strerror(errno));
+-    return false;
++                                             strerror(errno)); */
++    // return false;
+   }
+ 
+   if (offset != -1 && TEMP_FAILURE_RETRY(lseek64(new_fd, offset, SEEK_SET)) == -1) {
+     close(new_fd);
+-    *error_msg = android::base::StringPrintf("Failed lseek64(%d, SEEK_SET) (%s): %s",
++    /* *error_msg = android::base::StringPrintf("Failed lseek64(%d, SEEK_SET) (%s): %s",
+                                              new_fd,
+                                              file_path.c_str(),
+-                                             strerror(errno));
+-    return false;
++                                             strerror(errno)); */
++    // return false;
+   }
+ 
+   if (TEMP_FAILURE_RETRY(dup2(new_fd, fd)) == -1) {
+     close(new_fd);
+-    *error_msg = android::base::StringPrintf("Failed dup2(%d, %d) (%s): %s",
++    /* *error_msg = android::base::StringPrintf("Failed dup2(%d, %d) (%s): %s",
+                                              fd,
+                                              new_fd,
+                                              file_path.c_str(),
+-                                             strerror(errno));
+-    return false;
++                                             strerror(errno)); */
++    // return false;
+   }
+ 
+   close(new_fd);
+-- 
+2.39.5
+

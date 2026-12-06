@@ -1,0 +1,29 @@
+From 493de2e187cfc5aaf6b8f3f91df7e1149198444f Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Salih=20=C3=87a=C4=9Flar?= <salihcaglar4187@gmail.com>
+Date: Sun, 6 Dec 2026 10:20:08 +0300
+Subject: [PATCH] Special Pixel Format BGRX_8888 Support for Exynos 5410
+
+* Our PowerVR GPU does not support RGBX_8888, so i added BGRX_8888 support
+* which officially enabled on Exynos PDKs
+
+Test: Open CPU-Z app and it works properly
+Change-Id: I26f204e0fddc0d802759ab5836cf1d63ef5b04a3
+---
+ libsystem/include/system/graphics-base-v1.0.h | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/libsystem/include/system/graphics-base-v1.0.h b/libsystem/include/system/graphics-base-v1.0.h
+index 44913cc61..bb361d1ea 100644
+--- a/libsystem/include/system/graphics-base-v1.0.h
++++ b/libsystem/include/system/graphics-base-v1.0.h
+@@ -15,6 +15,7 @@ typedef enum {
+     HAL_PIXEL_FORMAT_RGB_888 = 3,
+     HAL_PIXEL_FORMAT_RGB_565 = 4,
+     HAL_PIXEL_FORMAT_BGRA_8888 = 5,
++    HAL_PIXEL_FORMAT_BGRX_8888 = 511,
+     HAL_PIXEL_FORMAT_YCBCR_422_SP = 16,
+     HAL_PIXEL_FORMAT_YCRCB_420_SP = 17,
+     HAL_PIXEL_FORMAT_YCBCR_422_I = 20,
+-- 
+2.39.5
+
